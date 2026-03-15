@@ -3,6 +3,11 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [tailwindcss()],
+	server: {
+		proxy: {
+			"/api": "http://localhost:8787",
+		},
+	},
 	build: {
 		target: "es2021",
 	},

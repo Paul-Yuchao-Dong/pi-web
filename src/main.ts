@@ -1,5 +1,5 @@
 import "@mariozechner/mini-lit/dist/ThemeToggle.js";
-import { Agent, type AgentMessage } from "@mariozechner/pi-agent-core";
+import type { Agent, AgentMessage } from "@mariozechner/pi-agent-core";
 import { getModel } from "@mariozechner/pi-ai";
 import {
 	type AgentState,
@@ -25,7 +25,8 @@ import "./app.css";
 import { icon } from "@mariozechner/mini-lit";
 import { Button } from "@mariozechner/mini-lit/dist/Button.js";
 import { Input } from "@mariozechner/mini-lit/dist/Input.js";
-import { createSystemNotification, customConvertToLlm, registerCustomMessageRenderers } from "./custom-messages.js";
+import { createSystemNotification, registerCustomMessageRenderers } from "./custom-messages.js";
+import { RemoteAgent } from "./remote-agent.js";
 
 // Register custom message renderers
 registerCustomMessageRenderers();
@@ -65,7 +66,7 @@ setAppStorage(storage);
 let currentSessionId: string | undefined;
 let currentTitle = "";
 let isEditingTitle = false;
-let agent: Agent;
+let agent: RemoteAgent;
 let chatPanel: ChatPanel;
 let agentUnsubscribe: (() => void) | undefined;
 
@@ -160,8 +161,11 @@ const createAgent = async (initialState?: Partial<AgentState>) => {
 		agentUnsubscribe();
 	}
 
-	agent = new Agent({
-		initialState: initialState || {
+	agent = new RemoteAgent();
+	await agent.connect();
+	const restoreState =
+		initialState ||
+		({
 			systemPrompt: `You are a helpful AI assistant with access to various tools.
 
 Available tools:
@@ -173,10 +177,9 @@ Feel free to use these tools when needed to provide accurate and helpful respons
 			thinkingLevel: "off",
 			messages: [],
 			tools: [],
-		},
-		// Custom transformer: convert custom messages to LLM-compatible format
-		convertToLlm: customConvertToLlm,
-	});
+		} satisfies AgentState);
+
+	await agent.restoreSession(restoreState);
 
 	agentUnsubscribe = agent.subscribe((event: any) => {
 		if (event.type === "state-update") {
@@ -202,7 +205,7 @@ Feel free to use these tools when needed to provide accurate and helpful respons
 		}
 	});
 
-	await chatPanel.setAgent(agent, {
+	await chatPanel.setAgent(agent as unknown as Agent, {
 		onApiKeyRequired: async (provider: string) => {
 			return await ApiKeyPromptDialog.prompt(provider);
 		},
