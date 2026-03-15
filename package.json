@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "vite",
     "dev:force": "vite --force",
+    "dev:server": "bun --hot server/index.ts",
     "build": "vite build",
     "preview": "vite preview",
+    "server": "bun server/index.ts",
     "postinstall": "node scripts/apply-local-patches.mjs",
     "patch:deps": "node scripts/apply-local-patches.mjs",
     "check": "tsgo --noEmit",
@@ -17,6 +19,7 @@
     "@mariozechner/mini-lit": "^0.2.0",
     "@mariozechner/pi-agent-core": "^0.57.1",
     "@mariozechner/pi-ai": "^0.57.1",
+    "@mariozechner/pi-coding-agent": "^0.57.1",
     "@mariozechner/pi-web-ui": "^0.57.1",
     "@tailwindcss/vite": "^4.1.17",
     "lit": "^3.3.1",
